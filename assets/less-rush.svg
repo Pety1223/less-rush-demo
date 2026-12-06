@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="280" viewBox="0 0 960 280" role="img" aria-labelledby="title desc">
+  <title id="title">Less Rush — Voice-first personal planning</title>
+  <desc id="desc">Brand header artwork featuring the Less Rush wordmark and a centered voice waveform transitioning into a checkmark. Brand artwork, not an app screenshot.</desc>
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="960" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#11141D"/>
+      <stop offset="55%" stop-color="#161A26"/>
+      <stop offset="100%" stop-color="#1D2234"/>
+    </linearGradient>
+    <radialGradient id="glowGrad" cx="780" cy="140" r="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#B5B2FF" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#B5B2FF" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#B5B2FF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="barGrad" x1="720" y1="100" x2="782" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D7D5FF"/>
+      <stop offset="100%" stop-color="#9A96F5"/>
+    </linearGradient>
+    <clipPath id="cardClip">
+      <rect width="960" height="280" rx="24"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#cardClip)">
+    <rect width="960" height="280" rx="24" fill="url(#bgGrad)"/>
+    <rect width="960" height="280" rx="24" fill="url(#glowGrad)"/>
+
+    <!-- Centered emblem on the right (cx=780, cy=140, balanced margins on all sides) -->
+    <circle cx="780" cy="140" r="96" fill="#1C202C" fill-opacity="0.90" stroke="#353B4D" stroke-width="1.5"/>
+    <circle cx="780" cy="140" r="76" fill="none" stroke="#B5B2FF" stroke-opacity="0.24" stroke-width="1.25"/>
+
+    <!-- Voice waveform (solid rounded rects with userSpaceOnUse gradient) -->
+    <g fill="url(#barGrad)">
+      <rect x="723" y="130" width="6.5" height="20" rx="3.25"/>
+      <rect x="736" y="117" width="6.5" height="46" rx="3.25"/>
+      <rect x="749" y="105" width="6.5" height="70" rx="3.25"/>
+      <rect x="762" y="120" width="6.5" height="40" rx="3.25"/>
+      <rect x="775" y="131" width="6.5" height="18" rx="3.25"/>
+    </g>
+    <!-- Crisp completion checkmark -->
+    <path d="M794 142 L808 156 L835 125" fill="none" stroke="#F1F2FA" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Left typography block -->
+    <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+      <rect x="56" y="42" width="298" height="28" rx="14" fill="#242640" stroke="#353B4D" stroke-width="1"/>
+      <circle cx="74" cy="56" r="4" fill="#B5B2FF"/>
+      <text x="88" y="60.2" fill="#C7C4FF" font-size="11.5" font-weight="700" letter-spacing="2">INDEPENDENT ANDROID PROJECT</text>
+
+      <text x="54" y="142" fill="#F1F2FA" font-size="68" font-weight="700" letter-spacing="-2">Less Rush</text>
+      <text x="56" y="186" fill="#D4D8E8" font-size="22" font-weight="500">Voice-first personal planning.</text>
+      <text x="56" y="226" fill="#9FA6BE" font-size="15" font-weight="400">Speak. Plan. Get on with your day.</text>
+    </g>
+
+    <!-- Crisp subtle border -->
+    <rect x="0.75" y="0.75" width="958.5" height="278.5" rx="23.25" fill="none" stroke="#353B4D" stroke-opacity="0.75" stroke-width="1.5"/>
+  </g>
+</svg>

@@ -1,0 +1,266 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Less Rush Bounded Assistant Tool Contracts",
+  "description": "Public function-calling tool schemas used by the Less Rush model gateway (0.16.0-dev). Read tools inspect bounded local SQLite snapshots; terminal tools emit structured proposals validated and confirmed on-device before any write.",
+  "protocol": {
+    "maxReadStepsPerTurn": 3,
+    "parallelToolCalls": false,
+    "mutationAuthority": "android-client-only",
+    "validationPolicy": "fail-closed"
+  },
+  "tools": [
+    {
+      "type": "function",
+      "category": "read",
+      "function": {
+        "name": "query_tasks",
+        "description": "Locate up to 20 candidate tasks by literal text query, planned date, and/or completion flag. Locates IDs only; cannot authorize edits without get_tasks.",
+        "strict": true,
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["query", "plannedDate", "isDone"],
+          "properties": {
+            "query": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Literal case-insensitive substring to match against task titles (empty string allowed when a filter is set)."
+            },
+            "plannedDate": {
+              "type": ["string", "null"],
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "Optional YYYY-MM-DD planned day filter, or null for any day."
+            },
+            "isDone": {
+              "type": ["boolean", "null"],
+              "description": "Optional completion status filter, or null for both open and completed tasks."
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "category": "read",
+      "function": {
+        "name": "get_tasks",
+        "description": "Read authoritative current task snapshots (including compare-and-set revision numbers) for 1 to 20 IDs already located in this turn.",
+        "strict": true,
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ids"],
+          "properties": {
+            "ids": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 20,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "category": "read",
+      "function": {
+        "name": "get_day_overview",
+        "description": "Read a bounded summary of tasks scheduled for a specific calendar day, plus global overdue and undated counts.",
+        "strict": true,
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["date"],
+          "properties": {
+            "date": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "category": "read",
+      "function": {
+        "name": "get_reminder",
+        "description": "Read the latest task snapshot and persisted reminder tuple (token, wall time, IANA zone, UTC offset, state) for a task previously fetched with get_tasks.",
+        "strict": true,
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["taskId"],
+          "properties": {
+            "taskId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "category": "terminal_proposal",
+      "function": {
+        "name": "propose_capture",
+        "description": "Propose 1 to 20 new tasks extracted from the user request. Android validates and applies according to the foreground voice/text confirmation policy.",
+        "strict": true,
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tasks"],
+          "properties": {
+            "tasks": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 20,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["title", "plannedDate"],
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "plannedDate": {
+                    "type": ["string", "null"],
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "category": "terminal_proposal",
+      "function": {
+        "name": "propose_task_changes",
+        "description": "Propose updates or deletions strictly against tasks with fresh get_tasks snapshots and matching expectedRevision values. Updates must preserve all unrequested fields; deletions require explicit nulls.",
+        "strict": true,
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["changes"],
+          "properties": {
+            "changes": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 20,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["taskId", "expectedRevision", "action", "title", "plannedDate", "isDone"],
+                "properties": {
+                  "taskId": { "type": "string", "minLength": 1, "maxLength": 128 },
+                  "expectedRevision": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+                  "action": { "type": "string", "enum": ["update", "delete"] },
+                  "title": { "type": ["string", "null"], "maxLength": 500 },
+                  "plannedDate": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+                  "isDone": { "type": ["boolean", "null"] }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "category": "terminal_proposal",
+      "function": {
+        "name": "propose_reminder",
+        "description": "Propose saving or clearing a single one-time reminder for an existing open task verified via get_reminder. Android resolves DST/offset and anchors the instant on confirmation.",
+        "strict": true,
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["taskId", "expectedRevision", "expectedToken", "action", "localDateTime", "zoneId"],
+          "properties": {
+            "taskId": { "type": "string", "minLength": 1, "maxLength": 128 },
+            "expectedRevision": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "expectedToken": { "type": ["string", "null"], "description": "Current canonical UUID token observed from get_reminder, or null if no reminder exists." },
+            "action": { "type": "string", "enum": ["save", "clear"] },
+            "localDateTime": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$" },
+            "zoneId": { "type": ["string", "null"], "description": "IANA timezone ID or canonical UTC offset." }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "category": "terminal_proposal",
+      "function": {
+        "name": "propose_preferences",
+        "description": "Propose an explicit update to the 3-field user-controlled preference profile (workStart, workEnd, reminderTime). Allowed only when preference memory is enabled and expectedRevision matches.",
+        "strict": true,
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["expectedRevision", "workStart", "workEnd", "reminderTime"],
+          "properties": {
+            "expectedRevision": { "type": "integer", "minimum": 0, "maximum": 2147483646 },
+            "workStart": { "type": ["string", "null"], "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+            "workEnd": { "type": ["string", "null"], "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+            "reminderTime": { "type": ["string", "null"], "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "category": "terminal_dialogue",
+      "function": {
+        "name": "ask_clarification",
+        "description": "Ask one focused single-line question when target task, date, or time is ambiguous (bounded to at most 3 answered turns per request).",
+        "strict": true,
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["question"],
+          "properties": {
+            "question": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "category": "terminal_dialogue",
+      "function": {
+        "name": "answer_user",
+        "description": "Return a factual read-only response (for example, summarizing a day's plan or explaining that no matching task exists) without mutating local data.",
+        "strict": true,
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["message"],
+          "properties": {
+            "message": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            }
+          }
+        }
+      }
+    }
+  ]
+}
